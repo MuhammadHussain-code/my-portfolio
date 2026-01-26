@@ -9,6 +9,7 @@ import {
 } from 'react-bricks/frontend'
 import Head from 'next/head'
 import { GetStaticProps, GetStaticPaths } from 'next'
+import { motion } from 'framer-motion'
 
 import config from '../react-bricks/config'
 import Layout from '../components/layout'
@@ -33,7 +34,13 @@ const Page: React.FC<PageProps> = ({ page, error }) => {
             <title>{page.meta.title}</title>
             <meta name="description" content={page.meta.description} />
           </Head>
-          <PageViewer page={pageOk} />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+          >
+            <PageViewer page={pageOk} />
+          </motion.div>
         </>
       )}
       {error === 'NOPAGE' && <ErrorNoPage />}

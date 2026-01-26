@@ -1,12 +1,13 @@
-import classNames from 'classnames'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import { fetchPages, fetchTags, types } from 'react-bricks/frontend'
 import PostListItem from '../../../components/PostListItem'
 import ErrorNoPage from '../../../components/errorNoPage'
 import Layout from '../../../components/layout'
 import config from '../../../react-bricks/config'
+import { cn } from '../../../lib/utils'
 
 interface PageProps {
   pagesByTag: types.Page[]
@@ -16,6 +17,29 @@ interface PageProps {
   allTags: string[]
 }
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: [0.4, 0, 0.2, 1],
+    },
+  },
+}
+
 const Page: React.FC<PageProps> = ({ filterTag, pagesByTag, popularPosts, allTags, error }) => {
   return (
     <Layout>
@@ -23,62 +47,132 @@ const Page: React.FC<PageProps> = ({ filterTag, pagesByTag, popularPosts, allTag
         <title>{filterTag}</title>
         <meta name="description" content={filterTag} />
       </Head>
-      <h1 className="text-center text-4xl sm:text-6xl lg:text-7xl leading-none font-black tracking-tight text-gray-900 pb-4 mt-10 sm:mt-12 mb-4">
-        Blog
-      </h1>
-      <div className="max-w-6xl mx-auto px-8 py-16 flex space-x-24">
-        <section className="flex-[2] space-y-8">
-          <h2 className="text-pink-500 uppercase mb-8 tracking-widest font-bold">{filterTag}</h2>
-          {pagesByTag?.map((post) => (
-            <PostListItem
-              key={post.id}
-              title={post.name}
-              href={post.slug}
-              content={post.meta.description}
-            />
-          ))}
-        </section>
-        <section className="flex-1 space-y-16">
-          <div>
-            <h2 className="text-pink-500 uppercase mb-8 tracking-widest font-bold">Tags</h2>
-            <div className="flex flex-wrap items-center">
-              {/* T A G  */}
-              {allTags
-                ?.filter((tag) => tag !== 'popular')
-                .map((tag) => (
-                  <Link href={tag === filterTag ? '/blog' : `/blog/tag/${tag}`} key={tag}>
-                    <a
-                      className={classNames(
-                        'inline-block text-sm font-bold mr-2 mb-2 transform duration-200  rounded-md px-2 py-1',
-                        tag === filterTag
-                          ? 'text-blue-800 bg-blue-100 hover:bg-blue-200 hover:text-blue-900'
-                          : 'text-cyan-800 bg-cyan-100 hover:bg-cyan-200 hover:text-cyan-900'
-                      )}
-                    >
-                      <div className="" style={{ zIndex: -1 }} />
-                      {tag}
-                    </a>
-                  </Link>
-                ))}
-              {/*  */}
-            </div>
-          </div>
-          <div>
-            <h2 className="text-pink-500 uppercase mb-8 tracking-widest font-bold">Most Popular</h2>
-            <ul>
-              {popularPosts?.map((post) => (
-                <li key={post.id}>
-                  <Link href={`/blog/posts/${post.slug}`}>
-                    <a className="text-gray-900 hover:text-cyan-600 font-bold text-lg leading-10 transition-colors">
-                      {post.name}
-                    </a>
-                  </Link>
-                </li>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20">
+        {/* Background decoration */}
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-purple-500/10 via-transparent to-transparent" />
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+          className="section-container text-center"
+        >
+          <Link href="/blog">
+            <a className="inline-flex items-center gap-2 text-dark-400 hover:text-white transition-colors mb-6 text-sm">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to blog
+            </a>
+          </Link>
+          <span className="inline-block px-4 py-2 mb-6 text-sm font-medium text-purple-400 bg-purple-500/10 rounded-full border border-purple-500/20">
+            Tag
+          </span>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold text-white mb-6 capitalize">
+            {filterTag}
+          </h1>
+        </motion.div>
+      </section>
+
+      {/* Content Section */}
+      <section className="section-container pb-24">
+        <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
+          {/* Main content - Posts */}
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex-[2] space-y-6"
+          >
+            <motion.div variants={itemVariants} className="mb-8">
+              <h2 className="text-sm font-semibold text-purple-400 uppercase tracking-widest flex items-center gap-3">
+                <span className="w-8 h-px bg-purple-400/50" />
+                {filterTag}
+              </h2>
+            </motion.div>
+            
+            <div className="space-y-6">
+              {pagesByTag?.map((post, index) => (
+                <PostListItem
+                  key={post.id}
+                  title={post.name}
+                  href={post.slug}
+                  content={post.meta.description}
+                  index={index}
+                />
               ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+            </div>
+          </motion.div>
+
+          {/* Sidebar */}
+          <motion.aside 
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            className="flex-1 space-y-12"
+          >
+            {/* Tags */}
+            <div className="glass-card rounded-2xl p-6">
+              <h2 className="text-sm font-semibold text-purple-400 uppercase tracking-widest mb-6 flex items-center gap-3">
+                <span className="w-8 h-px bg-purple-400/50" />
+                Tags
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {allTags
+                  ?.filter((tag) => tag !== 'popular')
+                  .map((tag) => (
+                    <Link href={tag === filterTag ? '/blog' : `/blog/tag/${tag}`} key={tag}>
+                      <a
+                        className={cn(
+                          'tag transition-all duration-200',
+                          tag === filterTag
+                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                            : 'tag-secondary'
+                        )}
+                      >
+                        {tag}
+                        {tag === filterTag && (
+                          <svg className="w-3 h-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        )}
+                      </a>
+                    </Link>
+                  ))}
+              </div>
+            </div>
+
+            {/* Most Popular */}
+            <div className="glass-card rounded-2xl p-6">
+              <h2 className="text-sm font-semibold text-purple-400 uppercase tracking-widest mb-6 flex items-center gap-3">
+                <span className="w-8 h-px bg-purple-400/50" />
+                Most Popular
+              </h2>
+              <ul className="space-y-4">
+                {popularPosts?.map((post, index) => (
+                  <li key={post.id}>
+                    <Link href={`/blog/post/${post.slug}`}>
+                      <a className="group flex items-start gap-3 text-dark-300 hover:text-white transition-colors duration-200">
+                        <span className="flex-shrink-0 w-6 h-6 rounded-lg bg-dark-800 flex items-center justify-center text-xs font-medium text-dark-500 group-hover:bg-purple-500/20 group-hover:text-purple-400 transition-colors">
+                          {index + 1}
+                        </span>
+                        <span className="font-medium text-sm leading-relaxed">
+                          {post.name}
+                        </span>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.aside>
+        </div>
+      </section>
+
       {error === 'NOKEYS' && <ErrorNoPage />}
     </Layout>
   )

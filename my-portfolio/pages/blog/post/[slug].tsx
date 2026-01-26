@@ -1,6 +1,8 @@
 import { GetStaticPaths, GetStaticProps } from 'next'
 import Head from 'next/head'
+import Link from 'next/link'
 import { useContext } from 'react'
+import { motion } from 'framer-motion'
 import {
   cleanPage,
   fetchPage,
@@ -33,7 +35,43 @@ const Page: React.FC<PageProps> = ({ page, error }) => {
             <title>{page.meta.title}</title>
             <meta name="description" content={page.meta.description} />
           </Head>
-          <PageViewer page={pageOk} />
+          
+          {/* Back navigation */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="section-container pt-28 sm:pt-32"
+          >
+            <Link href="/blog">
+              <a className="inline-flex items-center gap-2 text-dark-400 hover:text-white transition-colors text-sm group">
+                <svg 
+                  className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to blog
+              </a>
+            </Link>
+          </motion.div>
+
+          {/* Article content */}
+          <motion.article
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+            className="relative"
+          >
+            {/* Background decoration */}
+            <div className="absolute inset-0 -z-10">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-radial from-purple-500/5 via-transparent to-transparent" />
+            </div>
+
+            <PageViewer page={pageOk} />
+          </motion.article>
         </>
       )}
       {error === 'NOKEYS' && <ErrorNoKeys />}
